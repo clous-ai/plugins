@@ -97,7 +97,7 @@
 
 | File | Reason |
 |---|---|
-| `docs/audits/skills/2026-06-29-skill-plugin-maintenance.md` | Required audit artifact for this maintenance run. |
+| `docs/audits/2026/06-29/skills/skill-plugin-maintenance.md` | Required audit artifact for this maintenance run. |
 | `docs/changelog/skills/2026-06-29-skill-plugin-maintenance.md` | Required changelog artifact for this maintenance run. |
 | `/Users/alvipe/Desktop/plugins/.gitignore` | Makes the required personal audit/changelog artifacts visible while keeping other docs ignored. |
 

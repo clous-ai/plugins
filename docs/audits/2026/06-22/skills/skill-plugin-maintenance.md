@@ -115,7 +115,7 @@
 
 | File | Reason |
 |---|---|
-| `docs/audits/skills/2026-06-22-skill-plugin-maintenance.md` | Record inspection, source conflicts, session patterns, updates, and elevations. |
+| `docs/audits/2026/06-22/skills/skill-plugin-maintenance.md` | Record inspection, source conflicts, session patterns, updates, and elevations. |
 | `docs/changelog/skills/2026-06-22-skill-plugin-maintenance.md` | Record changed Clous skills and follow-ups. |
 | `.gitignore` | Allow required skill audit/changelog outputs while keeping other local docs output ignored. |
 
