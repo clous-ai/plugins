@@ -35,3 +35,5 @@ The production SDK surfaces live in `clous-development/sdk/`:
 - TypeScript: `clous-development/sdk/typescript`
 
 The Python package exposes `clous_sdk` and the `clous` console command. The TypeScript package exposes `@clous/sdk`.
+
+[References](REFERENCES.md) · [Sources](SOURCES.md) · [Evidence limits](GAPS.md)
