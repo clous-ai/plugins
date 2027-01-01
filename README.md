@@ -2,6 +2,30 @@
 
 This repository publishes the Clous plugin marketplace for AI coding agents, assistant hosts, and agent-company deployments.
 
+**Agents for people teams.** Try a 30/60/90-day onboarding plan, inspect how each role changes the goals and export a draft for manager review.
+
+[Offline planner](docs/launch/index.html) · [Watch the 30-second walkthrough](docs/launch/demo.mp4) · [Five workflows](docs/launch/use-cases.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+
+[![Clous onboarding example with role selection, a 30-day checkpoint and editable plan options](docs/launch/preview.png)](docs/launch/demo.mp4)
+
+### Try it without credentials
+
+Download [index.html](docs/launch/index.html) via **Download raw file** and open it in your browser. The planner uses fictional inputs and the [onboarding template](clous-hr/skills/onboarding/templates/30-60-90-template.json). It runs locally without a login or API key. Live workspace operations require an approved connection and appropriate permissions.
+
+### Get the marketplace
+
+[Download the repository ZIP](https://github.com/clous-ai/plugins/archive/refs/heads/main.zip) or run `git clone --depth 1 https://github.com/clous-ai/plugins.git clous-plugins`. Follow [Quick start](QUICK_START.md) for your host and select one plugin below. Host setup varies.
+
+### Install the SDK and CLI in one command
+
+From the checkout root with a Python 3.10+ virtual environment active, run
+
+```bash
+python -m pip install ./clous-development/sdk/python
+```
+
+Run `clous mcp config` to print the server configuration locally. Choose the server for your audience before connecting a host. Installing the SDK does not activate marketplace plugins.
+
 ## Plugins
 
 | Plugin | Audience | Purpose |

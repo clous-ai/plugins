@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clous · Onboarding planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1190px;padding:31px;background:#f8f8fc;color:#202034;font:16px/1.5 system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:1px solid #e1e1ea;padding-bottom:19px;color:#56576a}
+header b{font-size:23px;color:#242337;letter-spacing:-.05em}
+svg{vertical-align:middle;margin-right:10px}
+h1{font-size:clamp(34px,4.2vw,56px);line-height:1.1;letter-spacing:-.06em;margin:28px 0 9px}
+p{margin:0;color:#606077}
+small{font:600 12px/1.5 monospace;letter-spacing:1px;text-transform:uppercase}
+nav{display:flex;gap:6px;margin:27px 0 16px}
+button,input,select,label{cursor:pointer}
+select,button{background:white;color:inherit;font:600 16px system-ui;border:1px solid #dcdce7;border-radius:12px;padding:13px 15px}
+nav button{flex:1;text-align:left;display:flex;align-items:center;gap:16px}
+nav button span{font-size:25px;letter-spacing:-.04em}
+button[aria-pressed=true],#save{background:#5a42cf;color:white;border-color:#5a42cf}
+button:hover{border-color:#5a42cf}
+main{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+section{min-width:0;background:white;border-radius:18px;padding:28px;border:1px solid #e1e1ea}
+h2{font-size:29px;letter-spacing:-.04em;margin:6px 0 16px;line-height:1.25}
+small{color:#5a42cf}
+label{display:flex;align-items:flex-start;gap:12px;padding:12px 0}
+input{width:20px;height:20px;accent-color:#5a42cf;flex-shrink:0;margin:3px 0}
+#prompt{border-radius:11px;background:#f1eeff;padding:15px 18px;margin-top:12px;color:#423592}
+#mitigation{min-height:60px;margin:0 0 16px;color:#626078}
+#save{width:100%}
+footer{padding-top:18px;font-size:14px;color:#6b6b80}
+@media(max-width:850px){body{padding:20px 14px}main{grid-template-columns:1fr}section{padding:20px}.row,footer{align-items:flex-start;flex-direction:column}nav button{display:block;font-size:12px;padding:9px}nav button span{display:block;font-size:19px}header{font-size:12px}}
+</style>
+<header><b><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#5a42cf"/><path d="M18 7a7.5 7.5 0 1 0 0 12" fill="none" stroke="#fff" stroke-width="3"/></svg>Clous</b><span>People teams / Onboarding</span></header>
+<div class="row"><div><h1>The first 90 days</h1><p>Choose the evidence to include at each checkpoint.</p></div>
+<select id="role" aria-label="Example role"><option value="backend">Backend engineer</option><option value="data">Data engineer</option><option value="manager">Engineering manager</option></select></div>
+<nav aria-label="Milestones">
+<button id="day30"><span>30 days</span> Foundations</button>
+<button id="day60"><span>60 days</span> Contribution</button>
+<button id="day90"><span>90 days</span> Ownership</button>
+</nav>
+<main>
+<section>
+<small id="range"></small>
+<h2 id="goal"></h2>
+<div id="items"></div>
+<div id="prompt"></div>
+</section>
+<section>
+<small>Plan options</small>
+<h2>Support &amp; access</h2>
+<label><input id="remote" type="checkbox" checked>Include a remote buddy plan</label>
+<label><input id="delay" type="checkbox">Plan for delayed access</label>
+<p id="mitigation" aria-live="polite"></p>
+<button id="save">Export all 90 days ↓</button>
+</section>
+</main>
+<footer><span>Offline example · Fictional team · No workspace changes</span><span id="status" aria-live="polite"></span></footer>
+<script>
+const byId=id=>document.getElementById(id);
+const tracks={
+  backend:[
+    ["Learn the service boundaries","Trace a sample request with a buddy","Merge a small documentation fix","Which service still feels unfamiliar?"],
+    ["Deliver a bounded change","Ship one reviewed API change","Demonstrate the rollback procedure","What slowed down the first release?"],
+    ["Take ownership of a service","Lead a design review","Share an updated operations guide","Where would another reviewer help?"]],
+  data:[
+    ["Map a data pipeline","Walk through the warehouse with a buddy","Document one lineage diagram","Which data source needs clarification?"],
+    ["Improve a daily pipeline","Submit a reviewed transformation","Show a test catching a missing row","Which quality check is still missing?"],
+    ["Own a data quality review","Present a freshness report","Run a recovery exercise on sample data","Who will review the next data change?"]],
+  manager:[
+    ["Learn how the team works","Meet each direct report","Document two process risks","Where does the team need support?"],
+    ["Facilitate a team improvement","Run a retrospective","Agree on one process experiment","How will the team measure improvement?"],
+    ["Review a quarter of delivery","Present an outcome review","Agree on the next team priority","What should the team change next?"]]
+};
+const days=[30,60,90];
+const choices=Object.fromEntries(Object.keys(tracks).map(role=>[role,days.map(()=>[true,true])]));
+let stage=0;
+function plan(){
+  const role=byId("role").value;
+  const remote=byId("remote").checked;
+  const delay=byId("delay").checked;
+  const data={
+    new_hire:{name:"Sample hire",role:byId("role").selectedOptions[0].text,level:"Example",start_date:"2027-02-01",manager:"Sample manager",onboarding_buddy:"Sample buddy"},
+    checkpoints:[{day:7,type:"informal",focus:"Check access and introductions"}],
+    success_criteria:{technical:"Review the agreed deliverables",collaboration:"Ask peers for feedback",ownership:"Present the final milestone",growth:"Reflect with the manager"}
+  };
+  tracks[role].forEach(([goal,first,second,question],i)=>{
+    const day=days[i];
+    data["plan_"+day+"_days"]={theme:["Foundations","Contribution","Ownership"][i],goals:[goal],measurable_outcomes:[first,second].filter((_,j)=>choices[role][i][j])};
+    data.checkpoints.push({day,type:"formal",focus:question});
+  });
+  const start=data.plan_30_days;
+  start.weekly_activities=["Orientation","Pairing","Practice","Reflection"].map((focus,i)=>({
+    week:i+1,focus,deliverables:[[delay?"Sample workspace":"Workspace access"],["Buddy walkthrough"],start.measurable_outcomes,["30-day review"]][i]
+  }));
+  start.stakeholders=[
+    {name:data.new_hire.manager,role:"Manager",interaction:"Weekly check-in"},
+    {name:data.new_hire.onboarding_buddy,role:"Buddy",interaction:remote?"Daily video call":"Weekly pairing session"}
+  ];
+  start.risks=[];
+  if(remote)start.risks.push({risk:"Isolation",likelihood:"medium",mitigation:"Schedule daily buddy calls."});
+  if(delay)start.risks.push({risk:"Access delay",likelihood:"medium",mitigation:"Prepare a sample workspace."});
+  return data;
+}
+function update(){
+  const data=plan();
+  const total=days.reduce((n,day)=>n+data["plan_"+day+"_days"].measurable_outcomes.length,0);
+  byId("status").textContent=total+" of 6 outcomes selected";
+  byId("mitigation").textContent=data.plan_30_days.risks.map(r=>r.mitigation).join(" ")||"Standard weekly pairing with a buddy.";
+  const missing=choices[byId("role").value].some(pair=>!pair.some(Boolean));
+  byId("save").disabled=missing;
+  byId("save").textContent=missing?"Select an outcome for each phase":"Export all 90 days ↓";
+}
+function render(){
+  const role=byId("role").value;
+  const [goal,first,second,question]=tracks[role][stage];
+  days.forEach((day,i)=>byId("day"+day).setAttribute("aria-pressed",i===stage));
+  byId("range").textContent="Days "+(stage*30+1)+"–"+days[stage];
+  byId("goal").textContent=goal;
+  byId("items").replaceChildren();
+  [first,second].forEach((name,i)=>{
+    const box=document.createElement("input");
+    box.type="checkbox";
+    box.checked=choices[role][stage][i];
+    box.onchange=()=>{choices[role][stage][i]=box.checked;update()};
+    const label=document.createElement("label");
+    label.append(box,name);
+    byId("items").append(label);
+  });
+  byId("prompt").textContent="Manager check-in · "+question;
+  update();
+}
+days.forEach((day,i)=>byId("day"+day).onclick=()=>{stage=i;render()});
+byId("role").onchange=render;
+byId("remote").onchange=byId("delay").onchange=update;
+byId("save").onclick=()=>{
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(plan(),null,2)],{type:"application/json"}));
+  link.download="onboarding-plan.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+render();
+</script>
+</html>
